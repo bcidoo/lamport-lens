@@ -1,0 +1,119 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';form-action 'none'">
+
+<title>Lamport Lens · Solana receipt inspector</title>
+<meta name="description" content="Read Solana fees, balance changes and sponsored transactions locally in your browser with three interactive examples.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f2;color:#152e2c;font:16px/1.55 system-ui,sans-serif}main,nav,footer{width:min(1080px,92vw);margin:auto}nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}nav{padding:21px 0;border-bottom:1px solid #ccd6cc}a{color:#13594e;text-underline-offset:4px}nav a{font-weight:600;font-size:14px;text-decoration:none}.brand{display:flex;align-items:center;gap:12px;font-size:20px;letter-spacing:-.6px}.logo{width:30px;height:30px;border-radius:50%;background:#154840;box-shadow:inset -8px 0 #3e9280,inset -16px 0 #a5e6ba;transform:rotate(40deg)}header{position:relative;overflow:hidden;background:#103c37;border-radius:22px;margin:26px 0;padding:clamp(24px,4vw,52px);color:#f6fcf6}header p{color:#d0e6dd;margin:0;max-width:575px}h1{font-size:clamp(36px,5vw,60px);letter-spacing:-.05em;line-height:1.05;margin:16px 0 22px}header div{position:relative;z-index:1}svg{position:absolute;right:-22px;top:50%;transform:translateY(-50%);width:39%}small{letter-spacing:1.7px;font:600 12px/1.5 monospace;color:#b7efbe}h2{letter-spacing:-.04em;font-size:26px;margin:0}section{padding:clamp(18px,3vw,32px);margin:16px 0;border-radius:20px;border:1px solid #d6ddd3;background:white}p{color:#475d59}button,select,textarea{font:inherit;color:inherit;max-width:100%;border:1px solid #cdd8cf;border-radius:10px;background:white;padding:10px 14px;cursor:pointer}button{font-size:14px;font-weight:600}button:hover,select:hover{border-color:#297066}button[aria-pressed=true],#parse{background:#134c42;color:white}.buttons{display:flex;flex-wrap:wrap;gap:6px}#account{width:100%;text-overflow:ellipsis}#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}article,output{display:block;padding:20px;border-radius:12px;background:#f0f5ef;font-size:14px}article b{display:block;font:600 clamp(18px,2.15vw,27px)/1.7 monospace;letter-spacing:-.06em}#status{font-size:15px;font-weight:600;color:#214a43}#note{font:14px/1.6 monospace;overflow-wrap:anywhere}details{margin-top:20px;border-top:1px solid #d6ddd3;padding-top:16px}summary{cursor:pointer;font-weight:600}textarea{width:100%;font:14px/1.5 monospace;cursor:text}label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0}select{font-size:15px}output{font-size:16px;margin-top:13px;border-left:4px solid #bd8129;background:#fcf6e8}footer{padding:12px 0 38px;color:#536661;font-size:14px}@media(max-width:850px){svg{opacity:.14;width:60%}#cards{grid-template-columns:1fr}article{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:12px}label{flex-wrap:wrap}header p{max-width:95%}}
+</style>
+<nav><strong class="brand"><span class="logo"></span>Lamport Lens</strong><a href="https://github.com/bcidoo/lamport-lens" rel="noreferrer">Source on GitHub ↗</a></nav>
+<main><header><div><small>SOLANA &nbsp; / &nbsp; DEVELOPER TOOL</small><h1>Where did the<br>lamports go?</h1><p>Separate the network fee from other SOL balance changes. Try a sample or inspect a public receipt locally in your browser.</p></div>
+<svg viewBox="0 0 400 370" aria-hidden="true" fill="none"><ellipse cx="134" cy="184" rx="96" ry="142" transform="rotate(28 134 184)" stroke="#c6f7ad" stroke-width="2.5"/><ellipse cx="143" cy="184" rx="96" ry="142" transform="rotate(28 143 184)" stroke="#67bda8" stroke-width="1.2"/><ellipse cx="152" cy="184" rx="96" ry="142" transform="rotate(28 152 184)" stroke="#67bda8" stroke-width="1.2"/><ellipse cx="161" cy="184" rx="96" ry="142" transform="rotate(28 161 184)" stroke="#67bda8" stroke-width="1.2"/><ellipse cx="170" cy="184" rx="96" ry="142" transform="rotate(28 170 184)" stroke="#c6f7ad" stroke-width="2.5"/><ellipse cx="179" cy="184" rx="96" ry="142" transform="rotate(28 179 184)" stroke="#67bda8" stroke-width="1.2"/><ellipse cx="188" cy="184" rx="96" ry="142" transform="rotate(28 188 184)" stroke="#67bda8" stroke-width="1.2"/><ellipse cx="197" cy="184" rx="96" ry="142" transform="rotate(28 197 184)" stroke="#67bda8" stroke-width="1.2"/><ellipse cx="206" cy="184" rx="96" ry="142" transform="rotate(28 206 184)" stroke="#c6f7ad" stroke-width="2.5"/><ellipse cx="215" cy="184" rx="96" ry="142" transform="rotate(28 215 184)" stroke="#67bda8" stroke-width="1.2"/><ellipse cx="224" cy="184" rx="96" ry="142" transform="rotate(28 224 184)" stroke="#67bda8" stroke-width="1.2"/><ellipse cx="233" cy="184" rx="96" ry="142" transform="rotate(28 233 184)" stroke="#67bda8" stroke-width="1.2"/><ellipse cx="242" cy="184" rx="96" ry="142" transform="rotate(28 242 184)" stroke="#c6f7ad" stroke-width="2.5"/><ellipse cx="251" cy="184" rx="96" ry="142" transform="rotate(28 251 184)" stroke="#67bda8" stroke-width="1.2"/><ellipse cx="260" cy="184" rx="96" ry="142" transform="rotate(28 260 184)" stroke="#67bda8" stroke-width="1.2"/><ellipse cx="269" cy="184" rx="96" ry="142" transform="rotate(28 269 184)" stroke="#67bda8" stroke-width="1.2"/><ellipse cx="278" cy="184" rx="96" ry="142" transform="rotate(28 278 184)" stroke="#c6f7ad" stroke-width="2.5"/><ellipse cx="287" cy="184" rx="96" ry="142" transform="rotate(28 287 184)" stroke="#67bda8" stroke-width="1.2"/><ellipse cx="296" cy="184" rx="96" ry="142" transform="rotate(28 296 184)" stroke="#67bda8" stroke-width="1.2"/></svg></header>
+<section><div class="row"><h2>Receipt inspector</h2><div class="buttons"><button id="example">Sample transfer</button><button id="failed">Failed transaction</button><button id="sponsored">Sponsored fee</button></div></div>
+<p id="status" role="status"></p><select id="account" aria-label="Account"></select><div id="cards"></div><p id="note"></p>
+<p>Other change can include transfers and account rent. Only native SOL is counted. A past receipt cannot establish safety or predict future costs.</p>
+<details><summary>Inspect or replace the sample JSON</summary><p>Use only public getTransaction JSON. Never paste keys or recovery phrases. Samples use fictional account names. The inspector does not upload or store your input.</p>
+<textarea id="raw" aria-label="Public transaction JSON" rows="8" maxlength="1000000" spellcheck="false" autocomplete="off"></textarea><button id="parse">Read JSON</button></details></section>
+<section><h2>Zero-spend checklist</h2><p>Check each requirement before taking on a task. A recorded cost flags the fee question. Changing the selected account updates that answer.</p><div id="questions"></div><output id="result" aria-live="polite"></output></section></main>
+<footer><span>Independent prototype · Built with AI assistance</span><a href="https://solana.com/docs/rpc/json-structures" rel="noreferrer">Solana RPC reference ↗</a></footer><script>
+/**
+ * Offline triage for no-spend opportunities.
+ * Input is five answers (true, false, or null), never wallet details.
+ * "review" means only that no listed blockers were reported.
+ * This does not verify a website, authorize a signature or predict a reward.
+ */
+(function () {
+  'use strict';
+
+  const fields = ['secret', 'deposit', 'fee', 'signature', 'verified'];
+
+  globalThis.checkTask = function checkTask(answers) {
+    const input = answers && typeof answers === 'object' && !Array.isArray(answers)
+      ? answers : {};
+    const reasons = [];
+    let unknown = false;
+    for (const key of fields) {
+      const value = Object.prototype.hasOwnProperty.call(input, key) ? input[key] : null;
+      if (typeof value !== 'boolean') {
+        unknown = true;
+      } else if (key === 'verified' ? !value : value) {
+        reasons.push(key);
+      }
+    }
+    if (unknown) reasons.push('unknown');
+
+    // Keep all findings even if a higher-priority rule already decided the status.
+    let status = 'review';
+    if (reasons.includes('secret')) status = 'stop';
+    else if (reasons.includes('deposit') || reasons.includes('fee')) status = 'skip';
+    else if (reasons.length) status = 'hold';
+    return {status, reasons};
+  };
+})();
+
+// getTransaction JSON or jsonParsed, native balances only.
+globalThis.readReceipt = function (input, index=0) {
+  const tx=input?.result??input, m=tx?.meta, msg=tx?.transaction?.message;
+  const invalid=()=>{throw Error('Expected complete getTransaction JSON with safe integer lamports.')};
+  const valid=n=>Number.isSafeInteger(n)&&n>=0;
+  if(!m||!Object.hasOwn(m,'err')||!valid(m.fee)||!Array.isArray(msg?.accountKeys)||!msg.accountKeys.length)invalid();
+  const keys=msg.accountKeys.map(k=>typeof k==='string'?k:k?.pubkey);
+  if(typeof msg.accountKeys[0]==='string' && m.loadedAddresses){
+    const {writable,readonly}=m.loadedAddresses;
+    if(!Array.isArray(writable)||!Array.isArray(readonly))invalid();
+    keys.push(...writable,...readonly);
+  }
+  if(!valid(index)||index>=keys.length||keys.some(k=>typeof k!=='string'||!k.trim())||
+    [m.preBalances,m.postBalances].some(b=>!Array.isArray(b)||b.length!==keys.length||!b.every(valid)))invalid();
+  const before=BigInt(m.preBalances[index]),after=BigInt(m.postBalances[index]);
+  const fee=index===0?BigInt(m.fee):0n,delta=after-before;
+  const residual=delta+fee;
+  return {keys,index,failed:m.err!==null,before,after,fee,totalFee:BigInt(m.fee),delta,residual,
+    spend:fee>0n||residual<0n,tokenData:[m.preTokenBalances,m.postTokenBalances].some(b=>b?.length>0)};
+};
+globalThis.sol=n=>(n<0n?'-':'')+(n<0n?-n:n).toString().padStart(10,'0').replace(/(\d{9})$/,'.$1');
+
+const $=id=>document.getElementById(id);
+const labels={secret:'Asked for a recovery phrase or private key?',deposit:'Deposit or purchase required?',fee:'Any fee, required payment or observed outflow?',signature:'Wallet connection or signature requested?',verified:'Official source, eligibility and deadline verified?'};
+const messages={stop:'Stop. Never share secrets.',skip:'Skip. Outside a zero budget.',hold:'Pause for further checks.',review:'Ready for manual review. No safety or payout guarantee.'};
+const fields={};
+function decide(){
+ const answers=Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,[null,false,true][v.selectedIndex]]));
+ const q=checkTask(answers);
+ $('result').textContent=messages[q.status]+' '+q.reasons.map(k=>({secret:'Secret requested.',fee:'Cost flagged.',deposit:'Funding required.',verified:'Unverified source or terms.',signature:'Account access requested.',unknown:'Some answers are missing.'})[k]).join(' ');
+}
+for(const [k,v] of Object.entries(labels)){
+ const l=document.createElement('label'),s=document.createElement('select');l.textContent=v;
+ for(const t of ['Unknown','No','Yes'])s.add(new Option(t));
+ l.append(s);$('questions').append(l);fields[k]=s;s.onchange=decide;
+}
+let data;
+function show(i){
+ const a=readReceipt(data,i);
+ $('status').textContent=(a.failed?'Failed':'Successful')+' · Network fee '+sol(a.totalFee)+' SOL · Charged to account #0';
+ $('cards').replaceChildren();
+ for(const [label,n] of [['Net SOL change',a.delta],['Fee paid here',a.fee],['Other change',a.residual]]){
+  const el=document.createElement('article'),b=document.createElement('b');el.textContent=label;b.textContent=sol(n);b.style.color=n<0n?'#ac3926':'#086652';el.append(b);$('cards').append(el)
+ }
+ $('note').textContent='Before '+sol(a.before)+' SOL → After '+sol(a.after)+' SOL.'+(a.tokenData?' Token balances present and excluded.':'');
+ fields.fee.selectedIndex=a.spend?2:0;fields.fee.disabled=a.spend;decide();
+}
+function clearView(){
+ data=null;$('status').textContent='Select Read JSON to refresh.';$('cards').replaceChildren();$('account').replaceChildren();$('note').textContent='';
+ for(const s of Object.values(fields)){s.selectedIndex=0;s.disabled=false}decide();
+}
+function parse(i=0){
+ clearView();try{
+ data=JSON.parse($('raw').value);const a=readReceipt(data,i);
+ a.keys.forEach((k,j)=>$('account').add(new Option('#'+j+'  '+k,j)));
+ $('account').selectedIndex=i;show(i)
+ }catch{clearView();$('status').textContent='Cannot read this receipt. Use complete getTransaction JSON with safe integer lamports.'}
+}
+function sample(kind){
+ ['example','failed','sponsored'].forEach((id,j)=>$(id).setAttribute('aria-pressed',String(kind===j)));
+ const fail=kind===1;
+ $('raw').value=JSON.stringify({transaction:{message:{accountKeys:['Example payer','Example recipient']}},meta:{err:fail?{InstructionError:[0,'Example']}:null,fee:5000,preBalances:[2000000000,1000000000],postBalances:fail?[1999995000,1000000000]:kind===2?[1999995000,1000000000]:[1499995000,1500000000]}},null,2);parse(kind===2?1:0);
+}
+$('account').onchange=()=>show($('account').selectedIndex);$('raw').oninput=()=>{clearView();['example','failed','sponsored'].forEach(id=>$(id).setAttribute('aria-pressed','false'))};$('parse').onclick=()=>parse();
+['example','failed','sponsored'].forEach((id,i)=>$(id).onclick=()=>sample(i));sample(0)
+</script></html>
